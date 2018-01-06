@@ -1,19 +1,51 @@
+A TFBrew system is composed of sensing, decision making, acting and displaying components.
+The sensing is implemented with Sensor plugins.
+The decision making is implemented with Logic plugins.
+The acting is implemented with Actor plugins.
+Displaying is implemented with extensions that communicate with e.g. [Blynk](http://www.blynk.cc/) or Web interfaces.
+
 # Sensors
 
+TFBrew support various sensors, e.g. temperature sensors and specific gravity sensors, that can be used with Controllers and Logic to create behaviour in a system. They can also be connected to e.g. user interface extensions to display measurements.
+
+
 ## W1Sensor
+The W1Sensor plugin can be used on a Raspberry Pi to read the temperature values from a one-wire sensor such as the ds18b20. To use it you need to have the w1_therm and w1_gpio kernel modules loaded. Easiest way to do that is to create the file `/etc/modules-load.d/w1.conf` with the content
+```
+w1-gpio
+w1-therm
+```
+
+The W1Sensor emits event on an endpoint called `temperature`.
+
+Example config:
 ```
   - KettleTemperature:
       plugin: W1Sensor
       id: 10-000803628fd8
       offset: 1.2
 ```
+Example connections:
+```
+  - KettleTemperature.temperature=>blynk.v4
+```
 ## TiltSensor
+The TiltSensor reads temperature and gravity from a [wireless Tilt Hydrometer](https://tilthydrometer.com/).
+It uses the iBeacon protocol over Low Power Bluetooth. You will need to have a Raspberry Pi 3 or a bluetooth interface that supports low power communication (BLE).
+
+The TiltSensor emits the events 
++ temperature
++ gravity (specific gravity)
++ brix
+
 ```
   - Tilt:
       plugin: TiltSensor
 ```
 
 ## DummySensor
+The DummySensor generates fake temperature data. Its main purpose is for testing and developing without needing any actual hardware. 
+It emits the temperature specified in the `fakeTemp` configuration parameter plus a random value.
 ```
   - FakeKettleTemperature:
       plugin: DummySensor
@@ -22,6 +54,14 @@
 # Actors
 
 ## GPIOActor
+The GPIOActor uses the GPIO pins on a Raspberry Pi to control an actor like a kettle heater or a pump.
+It supports and uses Pulse Width Modulation (PWM) to be able to support not just on/off states but also a continous level. This makes it possible to control the power output on a heater.
+
+The PWM is just a high speed periodic on/off where the on-time vs. the off-time is varied based on the desired level. The period is set with the `pwmFrequency` setting. A good staring value for heaters is 2 Hz (on/off times updated 2 times each second).
+
+The `gpio` configuration is the pin number on the Raspberry Pi (BCM numbering).
+
+The GPIOActor responds to events on endpoint `state` that will turn it on if the event is 1 and off if the event is 0.
 ```
    - Heater:
        plugin: GPIOActor
@@ -29,21 +69,39 @@
        pwmFrequency: 2
 ```
 ## TPLinkActor
+The TPLinkActor uses a WiFi controlled mains power socket as an actor. It supports the [TP-Link HS100](http://www.tp-link.com/us/products/details/cat-5516_HS100.html) (and most likely the HS110 as well).
+
+The actor can be used to turn a mains powered device on and off. This can be used to control a fridge or a pump.
+
+You will need to know the IP the socket has on your local network (it does not use the Kasa Cloud to communicate). 
+
 ```
   - Fridge:
       plugin: TPLinkActor
       ip: 192.168.1.65
 ```
+The TPLinkActor responds to events on endpoint `state` and `power`.
+Endpoint `state` will turn it on if the event is 1 and off if the event is 0.
+Endpoint `power` will periodically (every 10 seconds) turn the actor on and off with on time the power*10 sec and off time the rest of the 10 seconds. `power` should be between 0.0 (fully off) and 100.0 (fully on).
 
 ## DummyActor
+The DummyActor is just used for testing and development without the need for any actual hardware. It just prints out the events it receives on its `state` endpoint.
+
 ```
   - FakeHeater:
       plugin: DummyActor
 ```
 
 # Process Logic
+Process logic (Logic components) are always used together with a Controller.
+A Controller always has a logic plugin, actor and sensor.
+The logic plugin is configured with the `logicCoeffs` parameters.
 
 ## PIDLogic
+The PIDLogic implements a PID feedback algorithm to precisly control e.g. temperature.
+It is suitable for use in a mash kettle. It is not suited for controlling a compressor in a fridge.
+
+
 ```
   - KettleController:
       plugin: PIDLogic
@@ -58,6 +116,7 @@
 ```
 
 ## HysteresisLogic
+The HysteresisLogic is a simple on/off control. It tries to maintain a temperature around a setpoint by ensuring the temperature does not go above the setpoint + allowed overshoot and not below setpoint + allowed undershoot.
 ```
   - FermentationFridge:
       plugin: HysteresisLogic
