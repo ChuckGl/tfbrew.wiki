@@ -121,7 +121,8 @@ The HysteresisLogic is a simple on/off control. It tries to maintain a temperatu
   - FermentationFridge:
       plugin: HysteresisLogic
       logicCoeffs:
-         foo: bar
+        allowedOvershoot: 0.3
+        allowedUndershoot: 0.3
       actor:  Compressor
       sensor: FridgeTemp
       initialSetpoint: 4
