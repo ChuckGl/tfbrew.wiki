@@ -1,6 +1,4 @@
-# Using Blynk as a front end
-
-## Example setups of Blynk
+# Example setups of Blynk
 
 ![Values of sensors and actors shown as numbers and graphs](https://github.com/hrafnkelle/tfbrew/blob/master/img/fermentationBlynk.png)
 
