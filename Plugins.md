@@ -77,7 +77,7 @@
       plugin: BlynkLib
       server: blynk-cloud.com
       port: 8442
-      token: 44507547b645451ba1e233984d00b234
+      token: <insert your token>
 ```
 
 ## SimpleWebView
