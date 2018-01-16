@@ -23,7 +23,8 @@ Example config:
   - KettleTemperature:
       plugin: W1Sensor
       id: 10-000803628fd8
-      offset: 1.2
+      offset: 1.2      # optional, default 0
+      pollInterval: 5  # optional, default 2 seconds
 ```
 Example connections:
 ```
@@ -144,4 +145,14 @@ The HysteresisLogic is a simple on/off control. It tries to maintain a temperatu
 ```
   - webView:
       plugin: SimpleWebView
+```
+
+## UbidotsLogger
+Extension for logging event data (temperatures etc) to the Ubidots IoT cloud platform.
+```
+  - ubidots:
+      plugin: UbidotsLogger
+      token: <ubidots_api_token>
+      variables:
+         someVar: <ubidotts_variable_id>
 ```
