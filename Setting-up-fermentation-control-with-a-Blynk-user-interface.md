@@ -81,3 +81,9 @@ connections:
   - blynk.v8=>FermentationFridge.overshoot
   - FermentationFridge.setpoint=>web.setpoint
 ```
+
+# Setting up a Blynk user interface
+
+[[https://github.com/hrafnkelle/tfbrew/blob/master/img/fermentationBlynk.png]]
+You can clone my user interface by installing the Blynk app on your phone/tablet and then visiting this link
+[http://tinyurl.com/yadlr6zo]
