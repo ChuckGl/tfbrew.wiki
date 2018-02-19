@@ -23,6 +23,28 @@ We describe what hardware is needed, how to configure TFBrew and how to set up a
 
 # Hardware setup
 
+## Sensor
+
+Connect your one-wire sensor to the GPIO pins of the Raspberry Pi. The Linux driver assumes that the sensor data line is connected to GPIO pin 4. Make sure you have set up your Raspberry Pi as described in [[Plugins#w1sensor]].
+
+## Actor
+### Option 1: TPLink WiFi socket
+
+Using the TPLink WiFi socket is the easier option. You just plug your fridge into the socket and then have the TFBrew software control it over the network. No wiring needed.
+The risk is that if your WiFi isn't stable, the TFBrew will loose connection to the socket and can't controll your fridge.
+
+Set up your TPLink socket using the Kasa app. You then need to find the IP address of your HS-100/HS-110 socket. This is probably easiest to do by logging into your WiFi router and seeing which IP address has been given to it.
+
+## Option 2: Use a relay
+
+Wire the control terminal of a relay (preferably SSR) to a GPIO pin on the Raspberry Pi. Then wire the power to the fridge thorugh the contact on the relay.
+
+## Controller
+
+The TFBrew software comes with a logic plugin called Hysteresis. This is suitable for controlling the temperature of a fridge. You can set a desired temperature and an allowed deviation from it before the fridge is turned on or off.
+
+Note that temperatures change slowly and that the temperature will continue to change after you have turned the fridge on or off. Your over and undershoot will be more than you set it too. Experiment with water in your fermenter to find good settings.
+
 # Configuration
 ```yaml
 sensors:
