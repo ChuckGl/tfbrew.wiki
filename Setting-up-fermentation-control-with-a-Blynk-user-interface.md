@@ -43,7 +43,8 @@ actors:
 # If using the TPLink wifi socket, use the second compressor setup
   - Compressor:
       plugin: GPIOActor
-      ip: 192.168.1.65
+      gpio: 18
+      pwmFrequency: 1
 #  - Compressor:
 #      plugin: TPLinkActor
 #      ip: 192.168.1.65
@@ -67,20 +68,14 @@ extensions:
       token: 123456645459866e233984d00sdf
 
 connections:
-  - FridgeTemp.temperature=>blynk.v9
-  - AmbientTemp.temperature=>blynk.v10
   - Compressor.power=>blynk.v2
   - Tilt.temperature=>blynk.v3
   - Tilt.gravity=>blynk.v5
-  - Tilt.temperature=>web.tilt_temp
-  - Tilt.gravity=>web.tilt_gravity
-  - FridgeTemp.temperature=>web.fridge_temp
-  - AmbientTemp.temperature=>web.ambient_temp
-  - Compressor.power=>web.compressor_power
+  - FridgeTemp.temperature=>blynk.v9
+  - AmbientTemp.temperature=>blynk.v10
   - blynk.v6=>FermentationFridge.setpoint
   - blynk.v7=>FermentationFridge.undershoot
   - blynk.v8=>FermentationFridge.overshoot
-  - FermentationFridge.setpoint=>web.setpoint
 ```
 
 # Setting up a Blynk user interface
