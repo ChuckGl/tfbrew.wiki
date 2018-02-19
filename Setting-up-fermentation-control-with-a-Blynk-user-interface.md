@@ -12,12 +12,13 @@ We describe what hardware is needed, how to configure TFBrew and how to set up a
 * Raspberry Pi to run the software (version 3 or Zero W if you want to monitor the changes in gravity with a Tilt Hydrometer)
 * A DS18b20 one-wire temperature probe to measure the fermentation temperature
 * To turn the fridge on and off, either of:
-** A relay (preferably Solid State Relay)
-** A WiFi controlled TPLink socket such as HS-100 or HS-110
-
+   * A WiFi controlled [TPLink socket such as HS-100 or HS-110](https://www.tp-link.com/uk/products/details/cat-5258_HS100.html).
+     This is the easy option, no wiring required.
+   * A relay (preferably Solid State Relay that you can connect directly to a GPIO output on the Raspberry Pi).
+ 
 ## Optional hardware
 
-* Tilt Hydrometer to measure gravity as the fermentation progresses
+* [Tilt Hydrometer](https://tilthydrometer.com/) to measure gravity as the fermentation progresses
 * A second DS18b20 one-wire temperature probe to measure ambient temperature
 
 # Hardware setup
