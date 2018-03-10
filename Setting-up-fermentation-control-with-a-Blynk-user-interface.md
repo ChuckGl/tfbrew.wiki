@@ -27,6 +27,15 @@ We describe what hardware is needed, how to configure TFBrew and how to set up a
 
 Connect your one-wire sensor to the GPIO pins of the Raspberry Pi. The Linux driver assumes that the sensor data line is connected to GPIO pin 4. Make sure you have set up your Raspberry Pi as described in [[Plugins#w1sensor]].
 
+```yaml
+sensors:
+  - FridgeTemp:
+      plugin: W1Sensor
+      id: 10-000123456
+      offset: 0.0
+```
+
+
 ## Actor
 ### Option 1: TPLink WiFi socket
 
@@ -35,9 +44,28 @@ The risk is that if your WiFi isn't stable, the TFBrew will loose connection to 
 
 Set up your TPLink socket using the Kasa app. You then need to find the IP address of your HS-100/HS-110 socket. This is probably easiest to do by logging into your WiFi router and seeing which IP address has been given to it.
 
+You can configure this in the config.yaml file like this
+
+```yaml
+actors:
+  - Compressor:
+      plugin: TPLinkActor
+      ip: 192.168.1.72
+```
+
+
 ## Option 2: Use a relay
 
 Wire the control terminal of a relay (preferably SSR) to a GPIO pin on the Raspberry Pi. Then wire the power to the fridge thorugh the contact on the relay.
+
+```yaml
+actors:
+  - Compressor:
+      plugin: GPIOActor
+      gpio: 18
+      pwmFrequency: 1
+```
+
 
 ## Controller
 
@@ -45,7 +73,30 @@ The TFBrew software comes with a logic plugin called Hysteresis. This is suitabl
 
 Note that temperatures change slowly and that the temperature will continue to change after you have turned the fridge on or off. Your over and undershoot will be more than you set it too. Experiment with water in your fermenter to find good settings.
 
-# Configuration
+```yaml
+controllers:
+  - FermentationFridge:
+      plugin: HysteresisLogic
+      logicCoeffs:
+        allowedOvershoot: 0.1
+        allowedUndershoot: 0.1
+      actor:  Compressor
+      sensor: FridgeTemp
+      initialSetpoint: 23
+      initialState: on
+```
+
+# Setting up a Blynk user interface
+
+[[https://github.com/hrafnkelle/tfbrew/blob/master/img/fermentationBlynk.png]]
+You can clone my user interface by installing the Blynk app on your phone/tablet and then visiting this link
+[http://tinyurl.com/yadlr6zo]
+
+
+# Configuration file
+
+The setup described above is colleced here in a single file.
+
 ```yaml
 sensors:
   - FridgeTemp:
@@ -100,8 +151,3 @@ connections:
   - blynk.v8=>FermentationFridge.overshoot
 ```
 
-# Setting up a Blynk user interface
-
-[[https://github.com/hrafnkelle/tfbrew/blob/master/img/fermentationBlynk.png]]
-You can clone my user interface by installing the Blynk app on your phone/tablet and then visiting this link
-[http://tinyurl.com/yadlr6zo]
