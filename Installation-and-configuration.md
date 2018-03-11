@@ -33,6 +33,11 @@ Start by apt-get update/upgrade your RPi
 sudo apt-get update
 sudo apt-get upgrade
 ```
+and install the Bluetooth development library so you can install the python pybluez module later
+```
+sudo apt-get install libbluetooth-dev
+```
+
 
 ## Downloading software
 
@@ -48,7 +53,7 @@ You should now have a directory tfbrew in the home directory of the pi user. The
 A file called `requirements.txt` can be found in the `tfbrew/` directory. By running the following command, the needed python modules will be installed
 ```
 cd ~/tfbrew
-pip3 install -r requirements.txt
+sudo pip3 install -r requirements.txt
 ```
 
 # Configuration
