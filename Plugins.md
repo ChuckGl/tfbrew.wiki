@@ -145,7 +145,21 @@ The HysteresisLogic is a simple on/off control. It tries to maintain a temperatu
 ```
   - webView:
       plugin: SimpleWebView
+      endpoints:  
+        - enable
+        - setpoint
 ```
+With this plugin you can visit http://yourip:8080/ and see a json coded view of the events sent to it.
+The `endpoints` list is optional. It creates URL endpoints to use a webclient to set values through sending events with PUT requests.
+
+When using SimpleWebView you set up connections like
+```
+connections:
+  - webView.enable=>KettleController.state
+  - Heater.power=>webView.heaterpower
+```
+You need to register the `enable` as an endpoint to be able to PUT a value on http://yourip:8080/enable
+The `webView.heaterpower` will be created automatically when an event with that name is received by the plugin.
 
 ## UbidotsLogger
 Extension for logging event data (temperatures etc) to the Ubidots IoT cloud platform.
