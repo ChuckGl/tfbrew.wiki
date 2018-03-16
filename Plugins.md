@@ -10,11 +10,17 @@ TFBrew support various sensors, e.g. temperature sensors and specific gravity se
 
 
 ## W1Sensor
-The W1Sensor plugin can be used on a Raspberry Pi to read the temperature values from a one-wire sensor such as the ds18b20. To use it you need to have the w1_therm and w1_gpio kernel modules loaded. Easiest way to do that is to create the file `/etc/modules-load.d/w1.conf` with the content
+The W1Sensor plugin can be used on a Raspberry Pi to read the temperature values from a one-wire sensor such as the ds18b20. To use it you need to have the w1_therm and w1_gpio kernel modules loaded and the w1 support enabled in raspi-config. 
+
+Run `sudo raspi-config` and navigate into "Interfacing options" and enable "1-Wire".
+
+Then create the file `/etc/modules-load.d/w1.conf` with the content
 ```
 w1-gpio
 w1-therm
 ```
+
+You will need to reboot for the 1-wire support to be enabled.
 
 The W1Sensor emits event on an endpoint called `temperature`.
 
