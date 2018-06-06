@@ -37,14 +37,15 @@ and install the Bluetooth development library so you can install the python pybl
 ```
 sudo apt-get install libbluetooth-dev
 ```
-
-
+You will also need to install git and pip3 
+```
+sudo apt-get install git python3-pip
+```
 ## Downloading software
 
 Clone the TFBrew repository, as the pi user (default)
 ```
 cd ~
-sudo apt-get install git
 git clone https://github.com/hrafnkelle/tfbrew.git
 ```
 You should now have a directory tfbrew in the home directory of the pi user. There you will find the main program, `tfbrew.py`, the configuration file `config.yaml` and the start-at-boot service file `tfbrew.service`.
