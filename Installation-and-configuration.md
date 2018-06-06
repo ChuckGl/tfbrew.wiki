@@ -44,6 +44,7 @@ sudo apt-get install libbluetooth-dev
 Clone the TFBrew repository, as the pi user (default)
 ```
 cd ~
+sudo apt-get install git
 git clone https://github.com/hrafnkelle/tfbrew.git
 ```
 You should now have a directory tfbrew in the home directory of the pi user. There you will find the main program, `tfbrew.py`, the configuration file `config.yaml` and the start-at-boot service file `tfbrew.service`.
