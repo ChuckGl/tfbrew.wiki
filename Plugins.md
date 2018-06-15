@@ -124,6 +124,8 @@ It is suitable for use in a mash kettle. It is not suited for controlling a comp
 
 ## HysteresisLogic
 The HysteresisLogic is a simple on/off control. It tries to maintain a temperature around a setpoint by ensuring the temperature does not go above the setpoint + allowed overshoot and not below setpoint + allowed undershoot.
+
+By default the HysteresisLogic assumes it needs to actively maintain temperature by cooling, that is actor is enabled when temperatures go above the threshold. This can be changed by setting the `keepHot` parameter to `yes` or `true`. 
 ```
   - FermentationFridge:
       plugin: HysteresisLogic
