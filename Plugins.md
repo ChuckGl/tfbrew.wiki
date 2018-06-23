@@ -167,6 +167,11 @@ connections:
   - Heater.power=>webView.heaterpower
 ```
 You need to register the `enable` as an endpoint to be able to PUT a value on http://yourip:8080/enable
+As an example, this curl command can send 1 to the enable endpoint, resulting in KettleController being turned on in the example above
+```
+curl -X PUT http://localhost:8081/enable -d '1'
+```
+
 The `webView.heaterpower` will be created automatically when an event with that name is received by the plugin.
 
 ## UbidotsLogger
