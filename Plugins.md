@@ -36,6 +36,24 @@ Example connections:
 ```
   - KettleTemperature.temperature=>blynk.v4
 ```
+## RTDSensor
+Can be used on the Raspberry Pi together with the MAX31865 (e.g. [Adafruit PT100 RTD Temperature Sensor Amplifier](http://adafru.it/3328) ) to read temperature from a PT100 RTD temperature sensor.
+
+You will need to connect the MAX31865 to the SPI bus of the Raspberry Pi and then enable SPI support. This is done by running `raspi-config` and enabling SPI in Interface options.
+
+```
+  - PT100:
+      plugin: RTDSensor
+      # SPI devices in Linux are /dev/spidev##.##, e.g. /dev/spidev0.0 for bus 0 device 0
+      bus: 0    # optional, default 0
+      device: 0 # optional, default 0
+      referenceResistance: 430   # optional, default 430 for the Adafruit PT100 amp
+      zeroDegResistance: 100     # optional, nominal resistance of RTD at 0 deg Celsius
+      offset: 1.2      # optional, default 0
+      pollInterval: 5  # optional, default 2 seconds
+```
+
+
 ## TiltSensor
 The TiltSensor reads temperature and gravity from a [wireless Tilt Hydrometer](https://tilthydrometer.com/).
 It uses the iBeacon protocol over Low Power Bluetooth. You will need to have a Raspberry Pi 3 or a bluetooth interface that supports low power communication (BLE).
