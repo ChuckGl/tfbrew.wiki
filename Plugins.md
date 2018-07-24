@@ -150,6 +150,7 @@ By default the HysteresisLogic assumes it needs to actively maintain temperature
       logicCoeffs:
         allowedOvershoot: 0.3
         allowedUndershoot: 0.3
+        keepHot: yes
       actor:  Compressor
       sensor: FridgeTemp
       initialSetpoint: 4
