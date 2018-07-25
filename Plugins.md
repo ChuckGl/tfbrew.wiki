@@ -195,6 +195,7 @@ The `webView.heaterpower` will be created automatically when an event with that 
 
 ## UbidotsLogger
 Extension for logging event data (temperatures etc) to the Ubidots IoT cloud platform.
+Create variable endpoint names under the `variablesn` section for each variable in your Ubidots device. 
 ```
   - ubidots:
       plugin: UbidotsLogger
@@ -202,3 +203,9 @@ Extension for logging event data (temperatures etc) to the Ubidots IoT cloud pla
       variables:
          someVar: <ubidotts_variable_id>
 ```
+Then connect the data endpoint that you would like to log to the Ubidots variable using a line in the `connections:` section
+```
+connections:
+  - mashtun.temperature=>ubidots.someVar
+```
+
