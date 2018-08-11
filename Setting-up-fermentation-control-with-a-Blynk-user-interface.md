@@ -9,7 +9,7 @@ We describe what hardware is needed, how to configure TFBrew and how to set up a
 # Hardware needed
 
 * Fridge you can fit your fermenter into.
-* Raspberry Pi to run the software (version 3 or Zero W if you want to monitor the changes in gravity with a Tilt Hydrometer)
+* Raspberry Pi to run the software (version 3 or Zero W if you want to monitor the changes in gravity with a Tilt or iSpindel Hydrometer)
 * A DS18b20 one-wire temperature probe to measure the fermentation temperature
 * To turn the fridge on and off, either of:
    * A WiFi controlled [TPLink socket such as HS-100 or HS-110](https://www.tp-link.com/uk/products/details/cat-5258_HS100.html).
@@ -19,6 +19,7 @@ We describe what hardware is needed, how to configure TFBrew and how to set up a
 ## Optional hardware
 
 * [Tilt Hydrometer](https://tilthydrometer.com/) to measure gravity as the fermentation progresses
+* [iSpindel Hydrometer](http://www.ispindel.de/) to measure gravity as the fermentation progresses
 * A second DS18b20 one-wire temperature probe to measure ambient temperature
 
 # Hardware setup
