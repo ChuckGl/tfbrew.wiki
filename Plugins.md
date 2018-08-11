@@ -194,7 +194,7 @@ By default the HysteresisLogic assumes it needs to actively maintain temperature
         - enable
         - setpoint
 ```
-With this plugin you can visit http://yourip:8080/ and see a json coded view of the events sent to it.
+With this plugin you can visit http://yourip:8080/simpleview and see a json coded view of the events sent to it.
 The `endpoints` list is optional. It creates URL endpoints to use a webclient to set values through sending events with PUT requests.
 
 When using SimpleWebView you set up connections like
