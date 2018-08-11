@@ -68,6 +68,24 @@ The TiltSensor emits the events
       plugin: TiltSensor
 ```
 
+## iSpindelSensor
+The iSpindelSensor reads temperature and gravity from an [wireless iSpindel hydrometer](http://www.ispindel.de/).
+The iSpindel uses WiFi to connect to the TFBrew controller. You need to configure your iSpindel to send data to a HTTP server. The iSpindel should send data to the /ispindel/ACTORNAME HTTP endpoint in TFBrew (called URL in the iSpindel configuration).
+
+The iSpindel emits everything sent by the iSpindel to TFBrew in the HTTP POST as events, including
++ temperature
++ gravity 
++ battery
++ angle
++ RSSI
+
+To use the iSpindelSensor, add to your config.yaml
+```
+  - mySpindel:
+      plugin: iSpindelSensor
+```
+In the configuration example above, the HTTP endpoint/URL in the iSpindel configuration should be set to /ispindel/mySpindel
+
 ## DummySensor
 The DummySensor generates fake temperature data. Its main purpose is for testing and developing without needing any actual hardware. 
 It emits the temperature specified in the `fakeTemp` configuration parameter plus a random value.
