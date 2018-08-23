@@ -109,7 +109,17 @@ connections:
 
 ## Connection between components
 
-## Automatic start on boot
+## Running TFBrew
+
+### Running from the command line
+
+For testing purposes it is best to run TFBrew from the command line.
+In your tfbrew directory, issue the command
+```
+python3 tfbrew.py
+```
+
+### Automatic start on boot
 
 Raspian uses the [systemd startup and service manager](https://en.wikipedia.org/wiki/Systemd). To enable automatic startup on boot
 ```
@@ -119,3 +129,10 @@ then enable automatic start by
 ```
 sudo systemctl enable tfbrew
 ```
+You can also start and stop tfbrew from the command line by
+```
+sudo services tfbrew stop
+sudo services tfbrew start
+
+```
+
