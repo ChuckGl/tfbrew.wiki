@@ -2,6 +2,8 @@
 
 The TFBrew software is well suited to run on a Raspberry Pi and this guide describes how to install it on the Raspberry Pi.
 
+If you are familiar with setting up Raspian and a Raspberry Pi, feel free to skip to Dowloading Software below.
+
 [Download Raspian](https://www.raspberrypi.org/downloads/raspbian/) and read through the [installation guide](https://www.raspberrypi.org/documentation/installation/installing-images/README.md) for it.
 
 Install the Raspian Linux distribution on your sd card.
