@@ -1,190 +1,173 @@
-A TFBrew system is composed of sensing, decision making, acting and displaying components.
+The TFDeux system is composed of sensing, decision making, acting and displaying components.
 The sensing is implemented with Sensor plugins.
 The decision making is implemented with Logic plugins.
 The acting is implemented with Actor plugins.
-Displaying is implemented with extensions that communicate with e.g. [Blynk](http://www.blynk.cc/) or Web interfaces.
+Displaying is implemented for the Web interface or [Blynk](http://www.blynk.io/).
 
 # Sensors
 
-TFBrew support various sensors, e.g. temperature sensors and specific gravity sensors, that can be used with Controllers and Logic to create behaviour in a system. They can also be connected to e.g. user interface extensions to display measurements.
+TFDeux support various sensors, such as temperature and specific gravity, used by Controllers and Logic to create behaviour in a system. They can also be connected to e.g. user interface extensions to display measurements.
 
 
 ## W1Sensor
-The W1Sensor plugin can be used on a Raspberry Pi to read the temperature values from a one-wire sensor such as the ds18b20. To use it you need to have the w1_therm and w1_gpio kernel modules loaded and the w1 support enabled in raspi-config. 
-
-Run `sudo raspi-config` and navigate into "Interfacing options" and enable "1-Wire".
-
-Then create the file `/etc/modules-load.d/w1.conf` with the content
-```
-w1-gpio
-w1-therm
-```
-
-You will need to reboot for the 1-wire support to be enabled.
+The W1Sensor plugin reads the temperature values from ds18b20 one-wire sensors. To use it you need to have a one-wire sensor installed and configured in the Raspberry Pi (RPi). 
 
 The W1Sensor emits event on an endpoint called `temperature`.
 
 Example config:
 ```
-  - KettleTemperature:
+  - Onewire:
       plugin: W1Sensor
-      id: 10-000803628fd8
-      offset: 1.2      # optional, default 0
-      pollInterval: 5  # optional, default 2 seconds
+      id: 28-3ce1e380c8b2  # Unique ID for the 1-Wire sensor
+      pollInterval: 30     # How often (in seconds) to poll the sensor
+      sendtime: 10         # Time (in seconds) between sending data updates
 ```
 Example connections:
 ```
-  - KettleTemperature.temperature=>blynk.v4
+  - Onewire.temperature=>blynk.v4
 ```
-## RTDSensor
-Can be used on the Raspberry Pi together with the MAX31865 (e.g. [Adafruit PT100 RTD Temperature Sensor Amplifier](http://adafru.it/3328) ) to read temperature from a PT100 RTD temperature sensor.
-
-You will need to connect the MAX31865 to the SPI bus of the Raspberry Pi and then enable SPI support. This is done by running `raspi-config` and enabling SPI in Interface options.
-
-```
-  - PT100:
-      plugin: RTDSensor
-      # SPI devices in Linux are /dev/spidev##.##, e.g. /dev/spidev0.0 for bus 0 device 0
-      bus: 0    # optional, default 0
-      device: 0 # optional, default 0
-      referenceResistance: 430   # optional, default 430 for the Adafruit PT100 amp
-      zeroDegResistance: 100     # optional, nominal resistance of RTD at 0 deg Celsius
-      offset: 1.2      # optional, default 0
-      pollInterval: 5  # optional, default 2 seconds
-```
-
 
 ## TiltSensor
-The TiltSensor reads temperature and gravity from a [wireless Tilt Hydrometer](https://tilthydrometer.com/).
-It uses the iBeacon protocol over Low Power Bluetooth. You will need to have a Raspberry Pi 3 or a bluetooth interface that supports low power communication (BLE).
+The TiltSensor reads temperature and gravity from a [wireless Tilt Hydrometer](https://tilthydrometer.com/). Tilt Pro, Tilt Pro Mini, and original Tilt are all supported.  It uses the iBeacon protocol over Low Power Bluetooth. You will need and RPi that supports Bluetooth Low Energy (BLE) or install a BLE USB adapter.
 
 The TiltSensor emits the events 
 + temperature
 + gravity (specific gravity)
 + brix
++ abv (alcohol by volume)
++ atten (apparent attenuation)
++ ograv (starting or original gravity from config.yaml)
 
 ```
-  - Tilt:
+  - TiltYellow:
       plugin: TiltSensor
+      color: Yellow        # Color of the Tilt sensor
+      tempclbr: 0          # Temperature calibration offset
+      gravclbr: 0          # Gravity calibration offset
+      startgrav: 1.0612    # Starting gravity value
+      sendtime: 10         # Time (in seconds) between sending data updates
 ```
-
-## iSpindelSensor
-The iSpindelSensor reads temperature and gravity from an [wireless iSpindel hydrometer](http://www.ispindel.de/).
-The iSpindel uses WiFi to connect to the TFBrew controller. You need to configure your iSpindel to send data to a HTTP server. The iSpindel should send data to the /ispindel/ACTORNAME HTTP endpoint in TFBrew (called URL in the iSpindel configuration).
-
-The iSpindel emits everything sent by the iSpindel to TFBrew in the HTTP POST as events, including
-+ temperature
-+ gravity 
-+ battery
-+ angle
-+ RSSI
-
-To use the iSpindelSensor, add to your config.yaml
+Example connections:
 ```
-  - mySpindel:
-      plugin: iSpindelSensor
+  - TiltYellow.gravity=>web.gravity
+
 ```
-In the configuration example above, the HTTP endpoint/URL in the iSpindel configuration should be set to /ispindel/mySpindel
 
 ## DummySensor
 The DummySensor generates fake temperature data. Its main purpose is for testing and developing without needing any actual hardware. 
-It emits the temperature specified in the `fakeTemp` configuration parameter plus a random value.
+It emits temperature, gravity or both depending on the type of DummySensor specified in the configuration parameter plus a random value.
 ```
-  - FakeKettleTemperature:
+- FakeTilt:
+      plugin: DummySensor 
+      # Simulates a Tilt sensor with both temperature and gravity
+      type: tilt
+      fakeTemp: 60         # Fake temperature reading for the simulated Tilt sensor
+      fakeGravity: 1.065    # Fake gravity reading for the simulated Tilt sensor
+
+  - FakeTemp:
       plugin: DummySensor
-      fakeTemp: 67.0
+      # Simulates a thermometer sensor that provides only temperature
+      type: thermo
+      fakeTemp: 50         # Fake temperature reading for the simulated thermometer
+
+  - FakeHydro:
+      plugin: DummySensor
+      # Simulates a hydrometer that provides only gravity
+      type: hydro
+      fakeGravity: 1.055    # Fake gravity reading for the simulated hydrometer
+```
+Example connections:
+```
+  - FakeTemp.temperature=>web.temperature
+  - FakeHydro.gravity=>web.gravity
 ```
 # Actors
 
-## GPIOActor
-The GPIOActor uses the GPIO pins on a Raspberry Pi to control an actor like a kettle heater or a pump.
-It supports and uses Pulse Width Modulation (PWM) to be able to support not just on/off states but also a continous level. This makes it possible to control the power output on a heater.
-
-The PWM is just a high speed periodic on/off where the on-time vs. the off-time is varied based on the desired level. The period is set with the `pwmFrequency` setting. A good staring value for heaters is 2 Hz (on/off times updated 2 times each second).
-
-The `gpio` configuration is the pin number on the Raspberry Pi (BCM numbering).
-
-The GPIOActor responds to events on endpoint `state` that will turn it on if the event is 1 and off if the event is 0.
-```
-   - Heater:
-       plugin: GPIOActor
-       gpio: 18
-       pwmFrequency: 2
-```
 ## TPLinkActor
-The TPLinkActor uses a WiFi controlled mains power socket as an actor. It supports the [TP-Link HS100](http://www.tp-link.com/us/products/details/cat-5516_HS100.html) (and most likely the HS110 as well).
+The TPLinkActor uses a WiFi controlled mains power socket as an actor. It has been tested with the [TP-Link HS100] and [TP-Link HS110] sockets.  It may work with newer models but has not been tested.
 
-The actor can be used to turn a mains powered device on and off. This can be used to control a fridge or a pump.
+The actor is used to turn the socket on and off. This can be used to control a fridge, cooling belt, heater, or glycol pump.
 
 You will need to know the IP the socket has on your local network (it does not use the Kasa Cloud to communicate). 
 
 ```
-  - Fridge:
+  - Cooling:
       plugin: TPLinkActor
       ip: 192.168.1.65
 ```
-The TPLinkActor responds to events on endpoint `state` and `power`.
+The TPLinkActor responds to events on endpoint `state`.  The endpoint references the controller the actor is assigned to, not the actor.
 Endpoint `state` will turn it on if the event is 1 and off if the event is 0.
-Endpoint `power` will periodically (every 10 seconds) turn the actor on and off with on time the power*10 sec and off time the rest of the 10 seconds. `power` should be between 0.0 (fully off) and 100.0 (fully on).
+
+Example connections:
+```
+  - Fridge.state=>web.state
+```
 
 ## DummyActor
 The DummyActor is just used for testing and development without the need for any actual hardware. It just prints out the events it receives on its `state` endpoint.
 
 ```
-  - FakeHeater:
-      plugin: DummyActor
+  - Cooling:
+      plugin: DummyActor    # A dummy actor for cooling; replace with actual actor if needed
+```
+The DummyActor responds to events on endpoint `state`.  The endpoint references the controller the actor is assigned to, not the actor.
+Endpoint `state` will turn it on if the event is 1 and off if the event is 0.
+
+Example connections:
+```
+  - Fridge.state=>web.state
 ```
 
 # Process Logic
-Process logic (Logic components) are always used together with a Controller.
-A Controller always has a logic plugin, actor and sensor.
+Process logic (Logic components) are always used together with a Controller. A Controller always has a logic plugin, actor and sensor.
 The logic plugin is configured with the `logicCoeffs` parameters.
-
-## PIDLogic
-The PIDLogic implements a PID feedback algorithm to precisly control e.g. temperature.
-It is suitable for use in a mash kettle. It is not suited for controlling a compressor in a fridge.
-
-
-```
-  - KettleController:
-      plugin: PIDLogic
-      logicCoeffs:
-        p: 50
-        i: 2
-        d: 10 
-      actor: Heater
-      sensor: KettleTemperature
-      initialSetpoint: 23
-      initialState: off
-```
 
 ## HysteresisLogic
 The HysteresisLogic is a simple on/off control. It tries to maintain a temperature around a setpoint by ensuring the temperature does not go above the setpoint + allowed overshoot and not below setpoint + allowed undershoot.
 
-By default the HysteresisLogic assumes it needs to actively maintain temperature by cooling, that is actor is enabled when temperatures go above the threshold. This can be changed by setting the `keepHot` parameter to `yes` or `true`. 
+HysteresisLogic determines if it needs to actively maintain temperature by cooling or heating via the `keepCold` or `keepHot` parameters (yes/no). The `keepCold` is used with cooling controllers and `keepHot` is used with heating controllers.
 ```
-  - FermentationFridge:
+controllers:
+  - Fridge:
       plugin: HysteresisLogic
       logicCoeffs:
-        allowedOvershoot: 0.3
-        allowedUndershoot: 0.3
-        keepHot: yes
-      actor:  Compressor
-      sensor: FridgeTemp
-      initialSetpoint: 4
-      initialState: on
+        allowedOvershoot: 0.4  # How much temperature can rise above setpoint before action is taken
+        allowedUndershoot: 0.4 # How much temperature can drop below setpoint before action is taken
+        keepCold: yes          # Keep the fridge cold
+      actor: Cooling           # The actor controlling cooling
+      sensor: TiltYellow       # The sensor providing temperature data
+      initialSetpoint: 55.0    # Initial setpoint temperature in Fahrenheit
+      initialState: on         # Initial state of the controller (on/off)
+
+  - Heater:
+      plugin: HysteresisLogic
+      logicCoeffs:
+        allowedOvershoot: 0.4  # How much temperature can rise above setpoint before action is taken
+        allowedUndershoot: 0.4 # How much temperature can drop below setpoint before action is taken
+        keepHot: yes           # Keep the heater on to maintain warmth
+      actor: Heating           # The actor controlling heating
+      sensor: TiltYellow       # The sensor providing temperature data
+      initialSetpoint: 50.0    # Initial setpoint temperature in Fahrenheit
+      initialState: off        # Initial state of the controller (on/off)
 ```
 
 # Extensions
 
 ## BlynkLib
+Blynk has been tested but due to the change in pricing it is not getting any further development. Given the frequency of updates, use of Blynk requires the higher pricing tier. It is a great tool otherwise.
 ```
   - blynk:
-      plugin: BlynkLib
-      server: blynk-cloud.com
-      port: 8442
+      plugin: Blynk
+      server: blynk.cloud
       token: <insert your token>
 ```
+
+Example connections:
+```
+  - Heater.allowedOvershoot=>blynk.v15 
+  - blynk.v8=>Fridge.setpoint
+```
+Blynk connections can be two way for sending updates from the Blynk interface as shown above.
 
 ## SimpleWebView
 ```
@@ -192,7 +175,6 @@ By default the HysteresisLogic assumes it needs to actively maintain temperature
       plugin: SimpleWebView
       endpoints:  
         - enable
-        - setpoint
 ```
 With this plugin you can visit http://yourip:8080/simpleview and see a json coded view of the events sent to it.
 The `endpoints` list is optional. It creates URL endpoints to use a webclient to set values through sending events with PUT requests.
@@ -211,19 +193,4 @@ curl -X PUT http://localhost:8081/enable -d '1'
 
 The `webView.heaterpower` will be created automatically when an event with that name is received by the plugin.
 
-## UbidotsLogger
-Extension for logging event data (temperatures etc) to the Ubidots IoT cloud platform.
-Create variable endpoint names under the `variablesn` section for each variable in your Ubidots device. 
-```
-  - ubidots:
-      plugin: UbidotsLogger
-      token: <ubidots_api_token>
-      variables:
-         someVar: <ubidotts_variable_id>
-```
-Then connect the data endpoint that you would like to log to the Ubidots variable using a line in the `connections:` section
-```
-connections:
-  - mashtun.temperature=>ubidots.someVar
-```
 
