@@ -62,7 +62,7 @@ You can configure this in the config.yaml file like this
 actors:
   - Heating:
       plugin: TPLinkActor   # TPLink actor for heating
-      ip: 192.168.111.2     # IP address of the TPLink device controlling heating
+      ip: 192.168.1.2     # IP address of the TPLink device controlling heating
 ```
 
 ## Controller
