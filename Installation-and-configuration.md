@@ -1,36 +1,20 @@
 # Installation
 
-The TFDeux is intended for and tested on a Raspberry Pi.  It has also been testing using the Raspberry Pi Official 7" Touchscreen. Testing was performed using the November 19, 2024 version of the Raspberry Pi OS.
+The TFDeux is intended for and tested on a Raspberry Pi (RPi).  It has also been testing using the Raspberry Pi Official 7" Touchscreen. Testing was performed using the November 19, 2024 version of the Raspberry Pi OS.
 
 If you are familiar with setting the Raspberry Pi OS, feel free to skip to Downloading Section.
 
 [Download Raspberry Pi OS](https://www.raspberrypi.com/software/) and read through the [installation guide](https://www.raspberrypi.com/documentation/computers/getting-started.html) for install.
 
 
-## Headeless setup
+## Post Installation
 
-When doing a headless setup, you will need to log in over the network to continue the installation.
+After your Raspberry Pi is up and running, log into your RPi. You will need command line access via SSH or terminal to complete the installation.
 
-After writing the Raspian to your sd card you will have access to the boot partition on the sd card.
-* If you place a file the called **ssh** you will enable ssh access. The file can be empty.
-* If you place a **wpa_supplicant.conf** file there it will be used to join the Raspberry Pi to you wifi. The contents of the file should be
+First, update and upgrade your RPi:
 ```
-ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
-update_config=1
-
-network={
-    ssid="YOUR_SSID_HERE"
-    psk="YOU_WIFI_PASSWORD"
-}
-
-```
-After this you can find the IP for your Raspberry Pi by logging into your router and seeing which IP it assigned to it.
-You will need command line access to you Raspberry Pi to continue the installation. If you are setting up a headless RPi, you will need to log into the RPi using ssh.
-
-Start by apt-get update/upgrade your RPi
-```
-sudo apt-get update
-sudo apt-get upgrade
+sudo apt update
+sudo apt full-upgrade
 ```
 and install the Bluetooth development library so you can install the python pybluez module later
 ```
@@ -42,24 +26,31 @@ sudo apt-get install git python3-pip
 ```
 ## Downloading software
 
-Clone the TFBrew repository, as the pi user (default)
+Clone the TFDeux repository, as the pi user (default)
 ```
 cd ~
-git clone https://github.com/hrafnkelle/tfbrew.git
+git clone https://github.com/ChuckGl/tfdeux.git
+cd tfdeux
+git checkout tfdeux
 ```
-You should now have a directory tfbrew in the home directory of the pi user. There you will find the main program, `tfbrew.py`, the configuration file `config.yaml` and the start-at-boot service file `tfbrew.service`.
+You should now have a directory `tfdeux` in the pi users home directory.
 
-## Downloading and installing required python modules
-
-A file called `requirements.txt` can be found in the `tfbrew/` directory. By running the following command, the needed python modules will be installed
+## Setup the python virtual environment.
+Virtual environment is required for newer Raspberry Pi OS versions. See link for more. https://www.raspberrypi.com/documentation/computers/os.html#python-on-raspberry-pi
 ```
-cd ~/tfbrew
+cd ~/tfdeux
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+```
+
+A file called `requirements.txt` can be found in the `tfdeux/` directory. By running the following command, the needed python modules will be installed
+```
+cd ~/tfdeux
 sudo pip3 install -r requirements.txt
 ```
 
 # Configuration
 
-TFBrew is configured by editing the `config.yaml` file. Like the filename suggests, this is a [YAML style](https://en.wikipedia.org/wiki/YAML) configuration file.
+TFDeux is configured by editing the `config.yaml` file. Like the filename suggests, this is a [YAML style](https://en.wikipedia.org/wiki/YAML) configuration file.
 
 The configuration parameters for all plugins for components can be found on the [[Plugins]] page.
 
@@ -71,7 +62,7 @@ The structure of the `config.yaml` file is a
 * list of all extensions with their configuration parameters
 * list of all connections between components
 
-The name name of each component should be preceded by a `-` and followed by a `:`. The configuration for that component should be indented under the name.
+The name of each component should be preceded by a `-` and followed by a `:`. The configuration for that component should be indented under the name.
 Each component needs to have a [[plugin]], configured with the `plugin: ...` parameter.
 Struture of the configuration YAML file is as follows
 ```
@@ -82,16 +73,19 @@ sensors:
   - TempSensor2:
   ...
 actors:
-  - Heater1:
+  - Cooling:
       plugin: ...
       ...
-  - Pump:
+  - Heating:
       plugin: ...
       ...
   ...
 controllers:
-   - KettleController:
+   - Fridge:
       ...
+   - Heater:
+      ...
+
 
 extensions:
    - Web:
