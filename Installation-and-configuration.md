@@ -1,13 +1,10 @@
 # Installation
 
-The TFBrew software is well suited to run on a Raspberry Pi and this guide describes how to install it on the Raspberry Pi.
+The TFDeux is intended for and tested on a Raspberry Pi.  It has also been testing using the Raspberry Pi Official 7" Touchscreen. Testing was performed using the November 19, 2024 version of the Raspberry Pi OS.
 
-If you are familiar with setting up Raspian and a Raspberry Pi, feel free to skip to Dowloading Software below.
+If you are familiar with setting the Raspberry Pi OS, feel free to skip to Downloading Section.
 
-[Download Raspian](https://www.raspberrypi.org/downloads/raspbian/) and read through the [installation guide](https://www.raspberrypi.org/documentation/installation/installing-images/README.md) for it.
-
-Install the Raspian Linux distribution on your sd card.
-The lite version of Raspian is enough if you will be running the Raspberry Pi in headless mode (no display, just remote setup and control).
+[Download Raspberry Pi OS](https://www.raspberrypi.com/software/) and read through the [installation guide](https://www.raspberrypi.com/documentation/computers/getting-started.html) for install.
 
 
 ## Headeless setup
